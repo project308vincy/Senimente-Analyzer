@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease-in-out;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4a90e2;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Light, professional color palette */
+        .light-bg {
+            background-color: #f3f4f6; /* A very light gray */
+        }
+        .light-container-bg {
+            background-color: #e5e7eb; /* A slightly darker light gray */
+        }
+        .light-text-dark {
+            color: #1f2937; /* A dark gray for text */
+        }
+        .light-highlight-green {
+            background-color: #48bb78; /* Green for positive */
+            color: #1a202c;
+            font-weight: 500;
+            padding: 2px;
+            border-radius: 4px;
+        }
+        .light-highlight-red {
+            background-color: #f56565; /* Red for negative */
+            color: #1a202c;
+            font-weight: 500;
+            padding: 2px;
+            border-radius: 4px;
+        }
+        .light-highlight-yellow {
+            background-color: #ecc94b; /* Yellow for surprise */
+            color: #1a202c;
+            font-weight: 500;
+            padding: 2px;
+            border-radius: 4px;
+        }
+        .light-highlight-pink {
+            background-color: #ed64a6; /* Pink for anger */
+            color: #1a202c;
+            font-weight: 500;
+            padding: 2px;
+            border-radius: 4px;
+        }
+        .light-highlight-purple {
+            background-color: #9f7aea; /* Purple for sadness */
+            color: #1a202c;
+            font-weight: 500;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .fullscreen-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 24px;
+            z-index: 100;
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="light-bg light-text-dark flex items-center justify-center min-h-screen p-0">
+    
+    <!-- Main Input Section -->
+    <main id="main-content" class="w-full max-w-2xl light-container-bg rounded-lg shadow-2xl p-6 md:p-10 lg:p-12 transition-opacity duration-500">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold">Sentiment Analyzer</h1>
+            <p class="text-slate-600 mt-2">Enter any text to determine its emotional tone. Supports a variety of languages.</p>
+        </header>
+
+        <section id="input-section">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 space-y-4 md:space-y-0">
+                <div class="flex flex-wrap gap-2">
+                    <button id="example-positive" class="text-sm px-3 py-1 bg-green-500 text-slate-900 rounded-lg hover:bg-green-600 transition-colors duration-200">Positive</button>
+                    <button id="example-negative" class="text-sm px-3 py-1 bg-red-500 text-slate-900 rounded-lg hover:bg-red-600 transition-colors duration-200">Negative</button>
+                    <button id="example-confused" class="text-sm px-3 py-1 bg-gray-400 text-slate-900 rounded-lg hover:bg-gray-500 transition-colors duration-200">Confused</button>
+                    <button id="example-surprise" class="text-sm px-3 py-1 bg-yellow-500 text-slate-900 rounded-lg hover:bg-yellow-600 transition-colors duration-200">Surprise</button>
+                    <button id="example-anger" class="text-sm px-3 py-1 bg-rose-500 text-slate-900 rounded-lg hover:bg-rose-600 transition-colors duration-200">Anger</button>
+                    <button id="example-sadness" class="text-sm px-3 py-1 bg-indigo-500 text-slate-900 rounded-lg hover:bg-indigo-600 transition-colors duration-200">Sadness</button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label for="language-select" class="text-sm text-slate-600">Language:</label>
+                    <select id="language-select" class="p-1 border border-slate-300 rounded-md bg-white text-slate-900">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="gu">Gujarati</option>
+                        <option value="mr">Marathi</option>
+                        <option value="raj">Rajasthani</option>
+                        <option value="as">Assamese</option>
+                        <option value="bn">Bengali</option>
+                        <option value="bodo">Bodo</option>
+                        <option value="d">Dogri</option>
+                        <option value="kn">Kannada</option>
+                        <option value="ks">Kashmiri</option>
+                        <option value="kok">Konkani</option>
+                        <option value="mai">Maithili</option>
+                        <option value="ml">Malayalam</option>
+                        <option value="mni">Manipuri</option>
+                        <option value="ne">Nepali</option>
+                        <option value="or">Odia</option>
+                        <option value="pa">Punjabi</option>
+                        <option value="sa">Sanskrit</option>
+                        <option value="sat">Santali</option>
+                        <option value="sd">Sindhi</option>
+                        <option value="ta">Tamil</option>
+                        <option value="te">Telugu</option>
+                        <option value="ur">Urdu</option>
+                        <option value="zh">Mandarin Chinese</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="w-full relative">
+                <label for="text-input" class="sr-only">Enter your text</label>
+                <textarea id="text-input" rows="6" class="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow duration-200 bg-white text-slate-900" placeholder="Type or paste your text here..."></textarea>
+                <button id="clear-button" class="absolute bottom-4 right-4 text-slate-400 hover:text-slate-600 transition-colors duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="mt-4 flex justify-center">
+                <button id="analyze-button" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105 flex items-center justify-center">
+                    <span id="button-text">Analyze Sentiment</span>
+                    <div id="loader" class="loader hidden ml-3"></div>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Results and Graph Page -->
+    <section id="results-page" class="fullscreen-page light-bg light-text-dark opacity-0 pointer-events-none">
+        <div class="w-full max-w-4xl light-container-bg rounded-lg shadow-2xl p-6 md:p-10 lg:p-12 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">Detailed Sentiment Analysis</h2>
+            
+            <!-- Overall Sentiment Result Card -->
+            <div class="flex flex-col md:flex-row items-center justify-between light-container-bg rounded-lg p-6 mb-8 border border-slate-300">
+                <div class="text-left w-full">
+                    <p class="text-sm uppercase font-semibold tracking-wider text-slate-600">Overall Sentiment</p>
+                    <h3 id="overall-sentiment-label" class="text-3xl font-bold mt-1"></h3>
+                    <p id="overall-sentiment-score" class="text-xl text-slate-700 mt-2"></p>
+                </div>
+            </div>
+
+            <!-- Highlighted Text and Keyword Counts -->
+            <div class="mt-8 p-6 light-container-bg rounded-lg border border-slate-300 text-left">
+                <h3 class="text-xl font-bold mb-4 text-slate-800">Analyzed Text with Keywords</h3>
+                <div id="highlighted-text" class="mb-4 text-slate-800 leading-relaxed"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm text-slate-600">
+                    <span class="font-semibold text-green-600">Positive: 😊 <span id="positive-count">0</span></span>
+                    <span class="font-semibold text-red-600">Negative: 😞 <span id="negative-count">0</span></span>
+                    <span class="font-semibold text-gray-600">Confused: 🤔 <span id="confused-count">0</span></span>
+                    <span class="font-semibold text-yellow-600">Surprise: 😮 <span id="surprise-count">0</span></span>
+                    <span class="font-semibold text-rose-600">Anger: 😡 <span id="anger-count">0</span></span>
+                    <span class="font-semibold text-indigo-600">Sadness: 😢 <span id="sadness-count">0</span></span>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button id="start-over-button" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105">Start Over</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const body = document.body;
+        const mainContent = document.getElementById('main-content');
+        const resultsPage = document.getElementById('results-page');
+        const analyzeButton = document.getElementById('analyze-button');
+        const clearButton = document.getElementById('clear-button');
+        const startOverButton = document.getElementById('start-over-button');
+        const textInput = document.getElementById('text-input');
+        const loader = document.getElementById('loader');
+        const buttonText = document.getElementById('button-text');
+        const languageSelect = document.getElementById('language-select');
+
+        // Result UI elements
+        const overallSentimentLabel = document.getElementById('overall-sentiment-label');
+        const overallSentimentScore = document.getElementById('overall-sentiment-score');
+        const highlightedTextContainer = document.getElementById('highlighted-text');
+        const positiveCountElem = document.getElementById('positive-count');
+        const negativeCountElem = document.getElementById('negative-count');
+        const confusedCountElem = document.getElementById('confused-count');
+        const surpriseCountElem = document.getElementById('surprise-count');
+        const angerCountElem = document.getElementById('anger-count');
+        const sadnessCountElem = document.getElementById('sadness-count');
+
+        // Example sentences for various languages
+        const exampleSentences = {
+            en: "The service was wonderful! The food was excellent and the staff was so friendly.",
+            hi: "आज मौसम बहुत अच्छा है, लेकिन सडक बहुत खराब है।",
+            gu: "આજે હવામાન ખૂબ સારું છે, પરંતુ રસ્તાઓ ખૂબ ખરાબ છે.",
+            mr: "आज हवामान खूप छान आहे, पण रस्ते खूप खराब आहेत.",
+            raj: "आज मौसम सोहनो है, पण रस्तो माडो है।",
+            as: "আজি বতৰ বহুত ভাল, কিন্তু ট্ৰেফিক বৰ বেয়া।",
+            bn: "আজকের দিনটা খুব সুন্দর, কিন্তু মনটা খারাপ।",
+            bodo: "दिनै मोजां दुं, नाथाय बे गामिनि सोमावसारनाया गोबां दुखुनांथाव।",
+            d: "आज मौसम बड़ा सोहणा ऐ, पर रस्ता खराब ऐ।",
+            kn: "ಇಂದು ಹವಾಮಾನ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ, ಆದರೆ ರಸ್ತೆಗಳು ತುಂಬಾ ಕೆಟ್ಟವಾಗಿವೆ.",
+            ks: "از چھُ موسم واریاہ وۆزُل مگر روڈ چھِ خراب۔",
+            kok: "आयज हवामान खूब बरो आसा, पूण रस्तो खूब वायट आसा।",
+            mai: "आइ मौसम बहुत नीक अछि, मुदा बाट खराब अछि।",
+            ml: "ഇന്ന് കാലാവസ്ഥ വളരെ നല്ലതാണ്, പക്ഷേ റോഡ് വളരെ മോശമാണ്.",
+            mni: "ঙসি লাইরিক অমনি ঙঙমখৈদগী ফত্তবা অমনি।",
+            ne: "आज मौसम धेरै राम्रो छ, तर बाटो धेरै खराब छ।",
+            or: "ଆଜି ପାଗ ବହୁତ ଭଲ, କିନ୍ତୁ ରାସ୍ତା ବହୁତ ଖରାପ।",
+            pa: "ਅੱਜ ਮੌਸਮ ਬਹੁਤ ਵਧੀਆ ਹੈ, ਪਰ ਸੜਕ ਬਹੁਤ ਮਾੜੀ ਹੈ।",
+            sa: "अद्य मौसमं अतीव शोभनं अस्ति, किन्तु मार्गः अतीव कष्टकरः अस्ति।",
+            sat: "ତିᱧ ঞିਦਾ ସେରିଞ୍ଜ-ଏୟ, ମେନଖାନ ଦାଆ-ଏୟାଂ-ଆ।",
+            sd: "اڄ موسم ڳڻي سٺو آهي، پر رستو خراب آهي.",
+            ta: "இன்று வானிலை மிக நன்றாக இருக்கிறது, ஆனால் சாலைகள் மிகவும் மோசமாக உள்ளன.",
+            te: "ఈ రోజు వాతావరణం చాలా బాగుంది, కానీ రోడ్లు చాలా భయంకరంగా ఉన్నాయి.",
+            ur: "آج موسم بہت اچھا ہے، لیکن سڑک بہت خراب ہے.",
+            zh: "这部电影很精彩，我非常喜欢。但是，我感觉有点难过。",
+            es: "El servicio fue excelente, pero la comida estaba un poco mala.",
+            fr: "C'est un excellent restaurant, mais je me sens triste aujourd'hui."
+        };
+
+        // Example buttons
+        document.getElementById('example-positive').addEventListener('click', () => {
+            textInput.value = exampleSentences.en;
+            startOverButton.click();
+        });
+        document.getElementById('example-negative').addEventListener('click', () => {
+            textInput.value = "I am so disappointed with this place. The movie was terrible, and the weather was awful.";
+            startOverButton.click();
+        });
+        document.getElementById('example-confused').addEventListener('click', () => {
+            textInput.value = "I feel happy and sad at the same time. The ending was beautiful but also very depressing.";
+            startOverButton.click();
+        });
+        document.getElementById('example-surprise').addEventListener('click', () => {
+            textInput.value = "Wow! I can't believe I won. This is incredible!";
+            startOverButton.click();
+        });
+        document.getElementById('example-anger').addEventListener('click', () => {
+            textInput.value = "I am so mad right now! This is ridiculous, and I can't believe this happened.";
+            startOverButton.click();
+        });
+        document.getElementById('example-sadness').addEventListener('click', () => {
+            textInput.value = "I feel so empty and alone. Everything is so depressing.";
+            startOverButton.click();
+        });
+
+        clearButton.addEventListener('click', () => {
+            textInput.value = '';
+        });
+
+        startOverButton.addEventListener('click', () => {
+            mainContent.classList.remove('opacity-0', 'pointer-events-none');
+            resultsPage.classList.add('opacity-0', 'pointer-events-none');
+            textInput.value = '';
+        });
+
+        const keywords = {
+            en: {
+                positive: ['love', 'amazing', 'excellent', 'great', 'good', 'happy', 'joy', 'wonderful', 'beautiful', 'success'],
+                negative: ['hate', 'terrible', 'awful', 'bad', 'sad', 'disappointed', 'angry', 'horrible', 'fail', 'problem'],
+                surprise: ['wow', 'unbelievable', 'incredible', 'shocking', 'surprise', 'amazing','oh','ohhh'],
+                anger: ['mad', 'angry', 'furious', 'rage', 'disgusting', 'ridiculous'],
+                sadness: ['sad', 'unhappy', 'depressed', 'alone', 'empty', 'grief']
+            },
+            hi: {
+                positive: ['अच्छा', 'महान', 'प्यार', 'शानदार', 'उत्कृष्ट', 'खुश'],
+                negative: ['खराब', 'बुरा', 'दुखी', 'निराश', 'गुस्सा', 'भयानक'],
+                surprise: ['वाह', 'अविश्वसनीय', 'अद्भुत', 'आश्चर्य'],
+                anger: ['गुस्सा', 'क्रोध', 'घृणित'],
+                sadness: ['दुखी', 'उदासी', 'अकेला']
+            },
+            gu: {
+                positive: ['સારું', 'સુંદર', 'આનંદ', 'ખુશ'],
+                negative: ['ખરાબ', 'દુઃખી', 'ગુસ્સો', 'ભયાનક'],
+                surprise: ['વાહ', 'અદ્ભુત', 'આશ્ચર્ય'],
+                anger: ['પાगल', 'ક્રોધ', 'ગુસ્સો'],
+                sadness: ['દુઃખી', 'ખરાબ', 'શોક']
+            },
+            mr: {
+                positive: ['छान', 'सुंदर', 'उत्कृष्ट', 'आनंद'],
+                negative: ['खराब', 'वाईट', 'दुःखी', 'समस्या'],
+                surprise: ['वाह', 'आश्चर्य', 'अद्भूत'],
+                anger: ['राग', 'क्रोध', 'नाराज'],
+                sadness: ['दुःखी', 'एकटे', 'शोक']
+            },
+            raj: {
+                positive: ['राजी', 'सोहनो', 'खुशी', 'बढ़िया'],
+                negative: ['माड़ो', 'खराब', 'दोर', 'दौत'],
+                surprise: ['अरे', 'वाह', 'अचम्भो'],
+                anger: ['गुस्सा', 'कोप', 'राख'],
+                sadness: ['दोष', 'दुख', 'शोक']
+            },
+            as: {
+                positive: ['ভাল', 'সুন্দৰ', 'আশীৰ্বাদ', 'আনন্দ'],
+                negative: ['বেয়া', 'দুঃখ', 'অসুবিধা', 'বিপদ'],
+                surprise: ['অ', 'আচৰিত', 'বিস্ময়'],
+                anger: ['খং', 'ক্রোধ', 'বিৰক্তি'],
+                sadness: ['দুঃখ', 'বেদনা', 'শোক']
+            },
+            bn: {
+                positive: ['সুন্দর', 'ভালো', 'আনন্দ', 'খুশি'],
+                negative: ['খারাপ', 'দুঃখ', 'সমস্যা', 'ভয়ঙ্কর'],
+                surprise: ['আশ্চর্য', 'বিস্ময়', 'ও'],
+                anger: ['রাগ', 'ক্রোধ', 'বিরক্তি'],
+                sadness: ['দুঃখ', 'ব্যথা', 'বিষাদ']
+            },
+            bodo: {
+                positive: ['মोजां', 'गोसोखां', 'गोजोन', 'गोरबो'],
+                negative: ['दुखु', 'दोल', 'गेजेर', 'बेगि'],
+                surprise: ['नैया', 'आचाम', 'अहो'],
+                anger: ['रागा', 'खिथा', 'हाब'],
+                sadness: ['दुखु', 'गोमा', 'दोल']
+            },
+            d: {
+                positive: ['सोहणा', 'अच्छा', 'खुश', 'आनंद'],
+                negative: ['खराब', 'दुखी', 'परेशान', 'गुस्सा'],
+                surprise: ['वाह', 'अजब', 'हैरान'],
+                anger: ['गुस्सा', 'क्रोध', 'नाराज'],
+                sadness: ['दुखी', 'गम', 'शोक']
+            },
+            kn: {
+                positive: ['ಚೆನ್ನಾಗಿದೆ', 'ಸುಂದರ', 'ಆನಂದ', 'ಸಂತೋಷ'],
+                negative: ['ಕೆಟ್ಟ', 'ದುಃಖ', 'ಭಯಾನಕ', 'ಸಮಸ್ಯೆ'],
+                surprise: ['ವಾವ್', 'ಅದ್ಭುತ', 'ಆಶ್ಚರ್ಯ'],
+                anger: ['ಕೋಪ', 'ಸಿಟ್ಟು', 'ನೋವು'],
+                sadness: ['ದುಃಖ', 'ನೋವು', 'ಖಿನ್ನತೆ']
+            },
+            ks: {
+                positive: ['وۆزُل', 'بٕروُن', 'خوش', 'آنَند'],
+                negative: ['خراب', 'دُکھ', 'ناراض', 'گُم'],
+                surprise: ['واو', 'حیران', 'عجب'],
+                anger: ['غصہ', 'ناراض', 'بگڑی'],
+                sadness: ['دُکھ', 'غم', 'شوک']
+            },
+            kok: {
+                positive: ['बरोबर', 'सुंदर', 'आनंद', 'खुशाल'],
+                negative: ['वायट', 'दुखी', 'समस्या', 'कष्ट'],
+                surprise: ['वा', 'आचर्य', 'हैरान'],
+                anger: ['क्रोध', 'राग', 'नाराज'],
+                sadness: ['दुखी', 'वेदना', 'शोक']
+            },
+            mai: {
+                positive: ['नीक', 'सुन्नर', 'आनंद', 'खुश'],
+                negative: ['खराब', 'दुख', 'नाराज', 'कष्ट'],
+                surprise: ['वाह', 'अचम्भो', 'हैरान'],
+                anger: ['क्रोध', 'राग', 'नाराज'],
+                sadness: ['दुख', 'शोक', 'व्यथा']
+            },
+            ml: {
+                positive: ['നല്ലത്', 'സന്തോഷം', 'ഭംഗിയുള്ളത്', 'നല്ല'],
+                negative: ['മോശം', 'ദുഃഖം', 'പ്രശ്‌നം', 'ഭയം'],
+                surprise: ['അയ്യോ', 'അത്ഭുതം', 'വിസ്മയം'],
+                anger: ['ദേഷ്യം', 'കോപം', 'വിദ്വേഷം'],
+                sadness: ['ദുഃഖം', 'വിഷാദം', 'വ്യഥ']
+            },
+            mni: {
+                positive: ['ফৎৎবা', 'লাইরব', 'চাক', 'নুঙাই'],
+                negative: ['অৱাবা', 'অঙাঙ', 'ফত্তবা'],
+                surprise: ['ওহ', 'হৈরঙ', 'অঙাঙবা'],
+                anger: ['শেন', 'নিংথৌজ', 'কায়'],
+                sadness: ['দুঃখ', 'নিংথৌজ', 'কায়']
+            },
+            ne: {
+                positive: ['राम्रो', 'सुन्दर', 'आनन्द', 'खुशी'],
+                negative: ['खराब', 'दुःख', 'समस्या', 'त्रास'],
+                surprise: ['वाह', 'अचम्म', 'हैरान'],
+                anger: ['क्रोध', 'रिस', 'नाराज'],
+                sadness: ['दुःख', 'शोक', 'दुखी']
+            },
+            or: {
+                positive: ['ଭଲ', 'ସୁନ୍ଦର', 'ଆନନ୍ଦ', 'ଖୁସି'],
+                negative: ['ଖରାପ', 'ଦୁଃଖ', 'ଅସୁବିଧା', 'ବିପଦ'],
+                surprise: ['ବାଃ', 'ଆଶ୍ଚର୍ଯ୍ୟ', 'ବିସ୍ମୟ'],
+                anger: ['ରାଗ', 'କ୍ରୋଧ', 'ଅସନ୍ତୋଷ'],
+                sadness: ['ଦୁଃଖ', 'ବ୍ୟଥା', 'ଶୋକ']
+            },
+            pa: {
+                positive: ['ਵਧੀਆ', 'ਸੁੰਦਰ', 'ਖੁਸ਼ੀ', 'ਆਨੰਦ'],
+                negative: ['ਮਾੜੀ', 'ਖਰਾਬ', 'ਦੁੱਖ', 'ਗੁੱਸਾ'],
+                surprise: ['ਵਾਹ', 'ਹੈਰਾਨੀ', 'ਅਚਾਨਕ'],
+                anger: ['ਗੁੱਸਾ', 'ਕ੍ਰੋਧ', 'ਨਾਰਾਜ਼'],
+                sadness: ['ਦੁੱਖ', 'ਸ਼ੋਕ', 'ਉਦਾਸ']
+            },
+            sa: {
+                positive: ['शोभनं', 'शुभं', 'आनन्द', 'प्रसन्न'],
+                negative: ['अशुभं', 'दुःखं', 'कष्टकरः', 'भयंकरम्'],
+                surprise: ['अहो', 'आश्चर्य', 'अकस्मात्'],
+                anger: ['क्रोधः', 'रुष', 'द्वेष'],
+                sadness: ['दुःखं', 'शोकः', 'विषादः']
+            },
+            sat: {
+                positive: ['ସେରିଞ୍ଜ-ଏୟ', 'ଉଙ୍ଗୁର', 'ହୁଁ', 'ସୁନ୍'],
+                negative: ['ଦୁଖୁ', 'ଦାଆ', 'ହୁନ୍ଦୁ', 'ତିଞ୍ଜା'],
+                surprise: ['ଆରେ', 'ଏହା', 'ଓହୋ'],
+                anger: ['ରାଗ', 'କ୍ରୋଧ', 'ହାମ'],
+                sadness: ['ଦୁଖୁ', 'ତିଞ୍ଜା', 'ହୁନ୍ଦୁ']
+            },
+            sd: {
+                positive: ['سٺو', 'سوڻو', 'خوشي', 'سکھ'],
+                negative: ['خراب', 'دکھ', 'پريشان', 'غصو'],
+                surprise: ['واه', 'اچو', 'حيران'],
+                anger: ['غصو', 'ناراض', 'ڪاوڙ'],
+                sadness: ['دکھ', 'غم', 'شوق']
+            },
+            ta: {
+                positive: ['நன்றாக', 'அழகு', 'மகிழ்ச்சி', 'இன்பம்'],
+                negative: ['மோசமாக', 'துக்கம்', 'கோபம்', 'பிரச்சனை'],
+                surprise: ['அதிசயம்', 'வியப்பு', 'ஓ'],
+                anger: ['கோபம்', 'வெகுளி', 'கோபம்'],
+                sadness: ['துக்கம்', 'சோகம்', 'வருத்தம்']
+            },
+            te: {
+                positive: ['బాగుంది', 'అద్భుతం', 'సంతోషం', 'మంచి'],
+                negative: ['భయంకరంగా', 'చెడు', 'దుఃఖం', 'సమస్య'],
+                surprise: ['అయ్యో', 'ఆశ్చర్యం', 'వాహ్'],
+                anger: ['కోపం', 'భయం', 'శోధ'],
+                sadness: ['దుఃఖం', 'విచారం', 'శోకం']
+            },
+            ur: {
+                positive: ['اچھا', 'عظیم', 'خوش', 'اُستاد'],
+                negative: ['برا', 'خوفناک', 'دکھ', 'مسئلہ'],
+                surprise: ['واہ', 'حیران', 'ناقابل یقین'],
+                anger: ['غصہ', 'ناراض', 'قہر'],
+                sadness: ['غم', 'افسوس', 'دکھی']
+            },
+            zh: {
+                positive: ['好', '棒', '喜欢', '开心', '精彩', '很棒'],
+                negative: ['坏', '糟糕', '讨厌', '难过', '差'],
+                surprise: ['哇', '惊讶', '难以置信', '哦'],
+                anger: ['生气', '愤怒', '恼火'],
+                sadness: ['伤心', '难过', '沮丧']
+            },
+            es: {
+                positive: ['bueno', 'excelente', 'feliz', 'maravilloso', 'amor', 'genial'],
+                negative: ['malo', 'terrible', 'horrible', 'triste', 'odio'],
+                surprise: ['guau', 'sorpresa', 'increíble'],
+                anger: ['enojado', 'furioso', 'rabia'],
+                sadness: ['triste', 'deprimido', 'dolor']
+            },
+            fr: {
+                positive: ['bon', 'excellent', 'heureux', 'merveilleux', 'amour'],
+                negative: ['mauvais', 'horrible', 'terrible', 'triste', 'haine'],
+                surprise: ['incroyable', 'étonnant', 'surprise'],
+                anger: ['fâché', 'furieux', 'rage'],
+                sadness: ['triste', 'déprimé', 'chagrin']
+            }
+        };
+        
+        // Split text into sentences and analyze each one
+        function analyzeTextBySentence(text, lang) {
+            const langKeywords = keywords[lang];
+            // Simple sentence splitter
+            const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+            let totalPositiveWords = 0;
+            let totalNegativeWords = 0;
+            let totalEmotionalWords = 0;
+            let totalWords = 0;
+            let foundPositiveWords = [];
+            let foundNegativeWords = [];
+            let foundSurpriseWords = [];
+            let foundAngerWords = [];
+            let foundSadnessWords = [];
+
+            const sentenceAnalysis = sentences.map(sentence => {
+                const words = sentence.toLowerCase().match(/\b(\w+)\b/g) || [];
+                let positiveCount = 0;
+                let negativeCount = 0;
+                let surpriseCount = 0;
+                let angerCount = 0;
+                let sadnessCount = 0;
+
+                words.forEach(word => {
+                    if (langKeywords.positive.includes(word)) {
+                        positiveCount++;
+                        foundPositiveWords.push(word);
+                    }
+                    if (langKeywords.negative.includes(word)) {
+                        negativeCount++;
+                        foundNegativeWords.push(word);
+                    }
+                    if (langKeywords.surprise.includes(word)) {
+                        surpriseCount++;
+                        foundSurpriseWords.push(word);
+                    }
+                    if (langKeywords.anger.includes(word)) {
+                        angerCount++;
+                        foundAngerWords.push(word);
+                    }
+                    if (langKeywords.sadness.includes(word)) {
+                        sadnessCount++;
+                        foundSadnessWords.push(word);
+                    }
+                });
+
+                let label = 'Neutral';
+                const emotionalCount = surpriseCount + angerCount + sadnessCount;
+
+                if (emotionalCount > 0) {
+                     if (surpriseCount > angerCount && surpriseCount > sadnessCount) {
+                         label = 'Surprise';
+                     } else if (angerCount > surpriseCount && angerCount > sadnessCount) {
+                         label = 'Anger';
+                     } else if (sadnessCount > surpriseCount && sadnessCount > angerCount) {
+                         label = 'Sadness';
+                     }
+                } else {
+                     if (positiveCount > 0 && negativeCount > 0) {
+                        label = 'Confused';
+                     } else if (positiveCount > negativeCount) {
+                         label = 'Positive';
+                     } else if (negativeCount > positiveCount) {
+                         label = 'Negative';
+                     }
+                }
+
+                const score = words.length > 0 ? (positiveCount - negativeCount) / words.length : 0;
+                
+                totalPositiveWords += positiveCount;
+                totalNegativeWords += negativeCount;
+                totalEmotionalWords += emotionalCount;
+                totalWords += words.length;
+
+                return {
+                    text: sentence,
+                    score: score,
+                    label: label
+                };
+            });
+
+            // Calculate overall sentiment
+            let overallLabel = 'Neutral';
+            let overallScore = 0;
+            if (totalWords > 0) {
+                overallScore = (totalPositiveWords - totalNegativeWords) / totalWords;
+            }
+
+            if (totalEmotionalWords > 0) {
+                 if (foundSurpriseWords.length > foundAngerWords.length && foundSurpriseWords.length > foundSadnessWords.length) {
+                     overallLabel = 'Surprise';
+                 } else if (foundAngerWords.length > foundSurpriseWords.length && foundAngerWords.length > foundSadnessWords.length) {
+                     overallLabel = 'Anger';
+                 } else if (foundSadnessWords.length > foundSurpriseWords.length && foundSadnessWords.length > foundAngerWords.length) {
+                     overallLabel = 'Sadness';
+                 }
+            } else {
+                 if (totalPositiveWords > 0 && totalNegativeWords > 0) {
+                    overallLabel = 'Confused';
+                 } else if (totalPositiveWords > totalNegativeWords) {
+                     overallLabel = 'Positive';
+                 } else if (totalNegativeWords > totalPositiveWords) {
+                     overallLabel = 'Negative';
+                 }
+            }
+
+            return {
+                sentenceAnalysis: sentenceAnalysis,
+                overallSentiment: {
+                    score: overallScore.toFixed(4),
+                    label: overallLabel,
+                    positiveCount: totalPositiveWords,
+                    negativeCount: totalNegativeWords,
+                    confusedCount: (overallLabel === 'Confused') ? 1 : 0,
+                    surpriseCount: foundSurpriseWords.length,
+                    angerCount: foundAngerWords.length,
+                    sadnessCount: foundSadnessWords.length,
+                    foundPositiveWords: foundPositiveWords,
+                    foundNegativeWords: foundNegativeWords,
+                    foundSurpriseWords: foundSurpriseWords,
+                    foundAngerWords: foundAngerWords,
+                    foundSadnessWords: foundSadnessWords,
+                }
+            };
+        }
+
+        function displayResultsPage(analysis) {
+            // Update overall sentiment display with emojis
+            let emoji = '';
+            switch (analysis.overallSentiment.label) {
+                case 'Positive': emoji = '😊'; break;
+                case 'Negative': emoji = '😞'; break;
+                case 'Confused': emoji = '🤔'; break;
+                case 'Surprise': emoji = '😮'; break;
+                case 'Anger': emoji = '😡'; break;
+                case 'Sadness': emoji = '😢'; break;
+                case 'Neutral': emoji = '😐'; break;
+            }
+            overallSentimentLabel.textContent = `${emoji} ${analysis.overallSentiment.label}`;
+            overallSentimentScore.textContent = `Score: ${analysis.overallSentiment.score}`;
+
+            // Update keyword counts
+            positiveCountElem.textContent = analysis.overallSentiment.positiveCount;
+            negativeCountElem.textContent = analysis.overallSentiment.negativeCount;
+            confusedCountElem.textContent = analysis.overallSentiment.confusedCount;
+            surpriseCountElem.textContent = analysis.overallSentiment.surpriseCount;
+            angerCountElem.textContent = analysis.overallSentiment.angerCount;
+            sadnessCountElem.textContent = analysis.overallSentiment.sadnessCount;
+
+            // Highlight keywords in the original text
+            const originalText = textInput.value;
+            let highlightedText = originalText;
+            const highlightClasses = {
+                positive: 'light-highlight-green',
+                negative: 'light-highlight-red',
+                surprise: 'light-highlight-yellow',
+                anger: 'light-highlight-pink',
+                sadness: 'light-highlight-purple'
+            };
+
+            const allFoundWords = [
+                ...analysis.overallSentiment.foundPositiveWords.map(word => ({ word, type: 'positive' })),
+                ...analysis.overallSentiment.foundNegativeWords.map(word => ({ word, type: 'negative' })),
+                ...analysis.overallSentiment.foundSurpriseWords.map(word => ({ word, type: 'surprise' })),
+                ...analysis.overallSentiment.foundAngerWords.map(word => ({ word, type: 'anger' })),
+                ...analysis.overallSentiment.foundSadnessWords.map(word => ({ word, type: 'sadness' })),
+            ];
+
+            // Replace words with highlighted spans
+            allFoundWords.forEach(({ word, type }) => {
+                const regex = new RegExp(`\\b(${word})\\b`, 'gi');
+                highlightedText = highlightedText.replace(regex, `<span class="${highlightClasses[type]}">$&</span>`);
+            });
+            
+            highlightedTextContainer.innerHTML = highlightedText;
+            
+            // Show the results page and hide the input form
+            mainContent.classList.add('opacity-0', 'pointer-events-none');
+            resultsPage.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        analyzeButton.addEventListener('click', () => {
+            const text = textInput.value;
+            if (text.trim() === '') {
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50';
+                modal.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                        <p class="text-lg font-semibold text-red-600 mb-4">Warning</p>
+                        <p class="text-slate-700">Please enter some text to analyze.</p>
+                        <button id="close-modal" class="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">OK</button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                document.getElementById('close-modal').addEventListener('click', () => {
+                    modal.remove();
+                });
+                return;
+            }
+            const selectedLanguage = languageSelect.value;
+
+            buttonText.textContent = 'Analyzing...';
+            loader.classList.remove('hidden');
+            analyzeButton.disabled = true;
+
+            setTimeout(() => {
+                const analysis = analyzeTextBySentence(text, selectedLanguage);
+                displayResultsPage(analysis);
+
+                buttonText.textContent = 'Analyze Sentiment';
+                loader.classList.add('hidden');
+                analyzeButton.disabled = false;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

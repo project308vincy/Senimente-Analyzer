@@ -1,0 +1,2 @@
+# Senimente-Analyzer
+Emoji Detecter
